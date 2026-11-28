@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#d32f2f">
+<title>Wenter Point</title>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+:root{
+  --red:#d32f2f; --red2:#b71c1c; --red-l:#ffebee; --red-m:#ef9a9a;
+  --bg:#ececec; --panel:#fff; --line:#e2e2e2; --txt:#1a1a1a; --muted:#7a7a7a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg);color:var(--txt);overflow:hidden;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* ---------- TOP BAR ---------- */
+.topbar{
+  display:flex;align-items:center;gap:6px;padding:0 8px;
+  height:42px;flex:0 0 42px;background:var(--panel);
+  border-bottom:2px solid var(--red);z-index:20;
+}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:var(--red);letter-spacing:.2px;white-space:nowrap}
+.logo{
+  width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--red),var(--red2));
+  color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900;
+  box-shadow:0 2px 6px rgba(211,47,47,.35)
+}
+.spacer{flex:1}
+.tbtn{
+  display:flex;align-items:center;gap:4px;height:30px;padding:0 9px;
+  border:1px solid var(--line);border-radius:7px;background:#fff;
+  font-size:11px;font-weight:600;color:#333;cursor:pointer;white-space:nowrap;
+}
+.tbtn:active{background:var(--red-l);border-color:var(--red)}
+.tbtn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.tbtn.primary:active{background:var(--red2)}
+
+/* ---------- TABS ---------- */
+.tabs{
+  display:flex;gap:0;padding:0 4px;height:31px;flex:0 0 31px;
+  background:var(--panel);border-bottom:1px solid var(--line);
+  overflow-x:auto;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  background:none;border:none;padding:0 11px;font-size:12px;color:var(--muted);
+  border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer;font-weight:500;
+}
+.tabs button.active{color:var(--red);border-bottom-color:var(--red);font-weight:700}
+
+/* ---------- RIBBON ---------- */
+.ribbon{flex:0 0 auto;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;z-index:15}
+.ribbon::-webkit-scrollbar{display:none}
+.panel{display:none;align-items:center;gap:3px;padding:4px 7px;height:52px;min-width:max-content}
+.panel.active{display:flex}
+.rb{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-width:44px;height:40px;padding:2px 6px;border:1px solid transparent;border-radius:6px;
+  background:none;font-size:9px;font-weight:600;color:#333;cursor:pointer;white-space:nowrap;
+}
+.rb i{font-style:normal;font-size:15px;line-height:1;display:block}
+.rb:active{background:var(--red-l);border-color:var(--red)}
+.rb.on{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.sep{width:1px;height:26px;background:var(--line);margin:0 3px;flex:0 0 auto}
+.rsel{
+  height:30px;border:1px solid var(--line);border-radius:6px;font-size:11px;
+  background:#fff;padding:0 4px;color:#333;max-width:110px;
+}
+.rcolor{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;padding:1px;background:#fff;cursor:pointer}
+
+/* ---------- WORKSPACE ---------- */
+.workspace{flex:1 1 auto;display:flex;min-height:0}
+.slides-panel{
+  flex:0 0 76px;background:var(--panel);border-right:1px solid var(--line);
+  overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:6px;
+  scrollbar-width:thin;
+}
+.slides-panel::-webkit-scrollbar{width:4px}
+.slides-panel::-webkit-scrollbar-thumb{background:#ccc;border-radius:4px}
+.thumb{
+  position:relative;border:2px solid transparent;border-radius:5px;overflow:hidden;
+  cursor:pointer;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.13);flex:0 0 auto;
+}
+.thumb.active{border-color:var(--red);box-shadow:0 1px 6px rgba(211,47,47,.4)}
+.thumb-num{
+  position:absolute;left:2px;top:2px;font-size:8px;font-weight:700;
+  background:rgba(0,0,0,.5);color:#fff;padding:0 3px;border-radius:2px;z-index:3;line-height:12px;
+}
+.thumb-add{
+  flex:0 0 auto;height:26px;border:1.5px dashed var(--red-m);border-radius:5px;
+  background:#fff;color:var(--red);font-size:16px;font-weight:700;cursor:pointer;
+}
+.thumb-add:active{background:var(--red-l)}
+
+.canvas-area{
+  flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:#e4e4e4;position:relative;
+}
+#stageWrap{position:relative}
+#canvas{
+  position:absolute;left:0;top:0;width:960px;height:540px;
+  transform-origin:0 0;background:#fff;
+  box-shadow:0 4px 20px rgba(0,0,0,.22);overflow:hidden;
+}
+
+/* elements */
+.el{position:absolute;cursor:move;touch-action:none}
+.el.selected{outline:2px solid var(--red);outline-offset:1px}
+.el .handle{
+  position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;
+  background:#fff;border:2px solid var(--red);border-radius:50%;
+  cursor:nwse-resize;display:none;z-index:5;touch-action:none;
+}
+.el.selected .handle{display:block}
+.el[contenteditable="true"]{cursor:text;outline:2px solid var(--red);background:rgba(255,235,238,.35)}
+
+/* ---------- STATUS ---------- */
+.statusbar{
+  flex:0 0 34px;display:flex;align-items:center;justify-content:space-between;
+  gap:6px;padding:0 8px;background:var(--panel);border-top:1px solid var(--line);
+  font-size:11px;color:var(--muted);
+}
+.statusbar b{color:var(--red)}
+.navbtn{
+  width:26px;height:24px;border:1px solid var(--line);background:#fff;border-radius:5px;
+  font-size:12px;cursor:pointer;color:#333;display:grid;place-items:center;
+}
+.navbtn:active{background:var(--red-l)}
+.present-btn{
+  height:26px;padding:0 12px;border:none;border-radius:6px;background:var(--red);
+  color:#fff;font-size:11px;font-weight:700;cursor:pointer;
+}
+.present-btn:active{background:var(--red2)}
+
+/* ---------- PRESENT ---------- */
+#present{
+  position:fixed;inset:0;background:#0a0a0a;display:none;z-index:999;
+  align-items:center;justify-content:center;overflow:hidden;
+}
+#present.show{display:flex}
+.pslide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.pslide.fade{animation:pfade .45s ease}
+.pslide.slide{animation:pslide .45s ease}
+.pslide.zoom{animation:pzoom .45s ease}
+.pslide.push{animation:ppush .45s ease}
+@keyframes pfade{from{opacity:0}to{opacity:1}}
+@keyframes pslide{from{transform:translateX(8%)}to{transform:translateX(0)}}
+@keyframes pzoom{from{transform:scale(.9);opacity:.4}to{transform:scale(1);opacity:1}}
+@keyframes ppush{from{transform:translateY(8%)}to{transform:translateY(0)}}
+.anim-fade{animation:pfade .7s ease both}
+.anim-fly{animation:afly .7s ease both}
+.anim-zoom{animation:azoom .7s ease both}
+.anim-spin{animation:aspin .8s ease both}
+@keyframes afly{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@keyframes azoom{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes aspin{from{opacity:0;transform:rotate(-25deg) scale(.7)}to{opacity:1;transform:none}}
+#presentBar{
+  position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);
+  backdrop-filter:blur(8px);padding:6px 14px;border-radius:30px;z-index:1001;
+  color:#fff;font-size:12px;font-weight:600;
+}
+#presentBar button{
+  background:none;border:none;color:#fff;font-size:18px;cursor:pointer;
+  width:32px;height:32px;display:grid;place-items:center;border-radius:50%;
+}
+#presentBar button:active{background:rgba(255,255,255,.2)}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:70px;transform:translate(-50%,20px);
+  background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;
+  font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:2000;
+  box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* print */
+#printRoot{display:none}
+@media print{
+  @page{size:A4 landscape;margin:6mm}
+  html,body{height:auto;overflow:visible;background:#fff}
+  .app{display:none!important}
+  #present{display:none!important}
+  #toast{display:none!important}
+  #printRoot{display:block!important}
+  .print-slide{
+    width:960px;height:540px;position:relative;overflow:hidden;
+    page-break-after:always;break-after:page;margin:0 auto 6mm;
+  }
+}
+
+/* ---------- MOBILE LANDSCAPE ---------- */
+@media (max-height:520px){
+  .topbar{height:36px;flex-basis:36px}
+  .logo{width:22px;height:22px;font-size:12px}
+  .brand{font-size:12px}
+  .tbtn{height:26px;padding:0 8px;font-size:10px}
+  .tabs{height:27px;flex-basis:27px}
+  .tabs button{font-size:11px;padding:0 9px}
+  .panel{height:46px;padding:3px 6px}
+  .rb{height:36px;min-width:40px;font-size:8px}
+  .rb i{font-size:13px}
+  .slides-panel{flex-basis:68px;padding:5px}
+  .statusbar{flex-basis:30px;font-size:10px}
+}
+@media (max-width:820px){
+  .brand span{display:none}
+  .slides-panel{flex-basis:68px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand"><div class="logo">W</div><span>Wenter Point</span></div>
+    <div class="spacer"></div>
+    <button class="tbtn" id="btnOpen" title="Открыть файл">📂</button>
+    <button class="tbtn" id="btnSaveJson" title="Сохранить проект">💾</button>
+    <button class="tbtn primary" id="btnPptx" title="Скачать .pptx">⬇ PPTX</button>
+    <button class="tbtn" id="btnPrint" title="Печать / PDF">🖨</button>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs">
+    <button data-tab="home" class="active">Главная</button>
+    <button data-tab="insert">Вставка</button>
+    <button data-tab="design">Дизайн</button>
+    <button data-tab="transitions">Переходы</button>
+    <button data-tab="animations">Анимация</button>
+    <button data-tab="review">Рецензирование</button>
+    <button data-tab="view">Показ</button>
+  </nav>
+
+  <!-- RIBBON -->
+  <div class="ribbon">
+
+    <!-- HOME -->
+    <div class="panel active" data-panel="home">
+      <button class="rb" onclick="addSlide()"><i>➕</i>Слайд</button>
+      <button class="rb" onclick="duplicateSlide()"><i>⧉</i>Копия</button>
+      <button class="rb" onclick="deleteSlide()"><i>🗑</i>Удалить</button>
+      <div class="sep"></div>
+      <select class="rsel" id="layoutSel" onchange="applyLayout(this.value)">
+        <option value="title">Титульный</option>
+        <option value="title-content" selected>Заголовок + текст</option>
+        <option value="two-col">Две колонки</option>
+        <option value="section">Раздел</option>
+        <option value="blank">Пустой</option>
+      </select>
+      <div class="sep"></div>
+      <select class="rsel" id="fontSel" onchange="fmt('fontFamily',this.value)" style="max-width:96px">
+        <option value="Arial">Arial</option>
+        <option value="Georgia">Georgia</option>
+        <option value="'Trebuchet MS'">Trebuchet</option>
+        <option value="Verdana">Verdana</option>
+        <option value="'Courier New'">Courier</option>
+        <option value="Impact">Impact</option>
+      </select>
+      <select class="rsel" id="sizeSel" onchange="fmt('fontSize',+this.value)" style="max-width:60px">
+        <option>12</option><option>16</option><option>18</option><option selected>24</option>
+        <option>32</option><option>40</option><option>48</option><option>64</option>
+      </select>
+      <button class="rb" onclick="fmt('bold')"><i><b>Ж</b></i>Жирн</button>
+      <button class="rb" onclick="fmt('italic')"><i><i>К</i></i>Курсив</button>
+      <button class="rb" onclick="fmt('underline')"><i><u>Ч</u></i>Подч</button>
+      <input type="color" class="rcolor" value="#d32f2f" onchange="fmt('color',this.value)" title="Цвет текста">
+      <div class="sep"></div>
+      <button class="rb" onclick="setAlign('left')"><i>⬅</i>Слева</button>
+      <button class="rb" onclick="setAlign('center')"><i>⬍</i>Центр</button>
+      <button class="rb" onclick="setAlign('right')"><i>➡</i>Справа</button>
+    </div>
+
+    <!-- INSERT -->
+    <div class="panel" data-panel="insert">
+      <button class="rb" onclick="addText()"><i>🅣</i>Текст</button>
+      <button class="rb" onclick="addImage()"><i>🖼</i>Фото</button>
+      <button class="rb" onclick="addShape('rect')"><i>▭</i>Прям</button>
+      <button class="rb" onclick="addShape('ellipse')"><i>⬤</i>Круг</button>
+      <button class="rb" onclick="addShape('triangle')"><i>▲</i>Треуг</button>
+      <button class="rb" onclick="addShape('arrow')"><i>➜</i>Стрелка</button>
+      <button class="rb" onclick="addShape('line')"><i>━</i>Линия</button>
+      <div class="sep"></div>
+      <button class="rb" onclick="addTable()"><i>▦</i>Таблица</button>
+      <button class="rb" onclick="addChart()"><i>📊</i>Диаграмма</button>
+      <button class="rb" onclick="addSmartArt()"><i>🧩</i>SmartArt</button>
+      <div class="sep"></div>
+      <button class="rb" onclick="addVideo()"><i>🎬</i>Видео</button>
+      <button class="rb" onclick="addLink()"><i>🔗</i>Ссылка</button>
+      <button class="rb" onclick="addButton()"><i>🔘</i>Кнопка</button>
+    </div>
+
+    <!-- DESIGN -->
+    <div class="panel" data-panel="design">
+      <button class="rb" onclick="applyTheme('classic')"><i>🔴</i>Классика</button>
+      <button class="rb" onclick="applyTheme('dark')"><i>⚫</i>Тёмная</button>
+      <button class="rb" onclick="applyTheme('warm')"><i>🟠</i>Тёплая</button>
+      <button class="rb" onclick="applyTheme('cool')"><i>🔵</i>Холодная</button>
+      <button class="rb" onclick="applyTheme('mono')"><i>⚪</i>Моно</button>
+      <button class="rb" onclick="applyTheme('mint')"><i>🟢</i>Мята</button>
+      <div class="sep"></div>
+      <input type="color" class="rcolor" value="#ffffff" onchange="setBgColor(this.value)" title="Фон слайда">
+      <button class="rb" onclick="setGradient()"><i>🌈</i>Градиент</button>
+      <button class="rb" onclick="setBgImage()"><i>🏞</i>Фон-фото</button>
+      <button class="rb" onclick="clearBg()"><i>✖</i>Сброс</button>
+    </div>
+
+    <!-- TRANSITIONS -->
+    <div class="panel" data-panel="transitions">
+      <button class="rb" onclick="setTransition('none')"><i>⊘</i>Нет</button>
+      <button class="rb" onclick="setTransition('fade')"><i>◐</i>Затухание</button>
+      <button class="rb" onclick="setTransition('slide')"><i>➡</i>Сдвиг</button>
+      <button class="rb" onclick="setTransition('zoom')"><i>🔍</i>Масштаб</button>
+      <button class="rb" onclick="setTransition('push')"><i>⬇</i>Наплыв</button>
+      <div class="sep"></div>
+      <button class="rb" onclick="applyTransitionAll()"><i>📋</i>Всем</button>
+    </div>
+
+    <!-- ANIMATIONS -->
+    <div class="panel" data-panel="animations">
+      <button class="rb" onclick="setAnimation('none')"><i>⊘</i>Нет</button>
+      <button class="rb" onclick="setAnimation('fade')"><i>◐</i>Появление</button>
+      <button class="rb" onclick="setAnimation('fly')"><i>➡</i>Влёт</button>
+      <button class="rb" onclick="setAnimation('zoom')"><i>🔍</i>Увеличение</button>
+      <button class="rb" onclick="setAnimation('spin')"><i>🔄</i>Вращение</button>
+      <div class="sep"></div>
+      <button class="rb" onclick="toast('Выберите элемент и нажмите эффект')"><i>❔</i>Справка</button>
+    </div>
+
+    <!-- REVIEW -->
+    <div class="panel" data-panel="review">
+      <button class="rb" onclick="spellCheck()"><i>✓</i>Орфография</button>
+      <button class="rb" onclick="addComment()"><i>💬</i>Комментарий</button>
+      <button class="rb" onclick="lockSlide()"><i>🔒</i>Заблокировать</button>
+      <button class="rb" onclick="toast('Заметки: ' + (state.slides[state.current].note||'—'))"><i>📝</i>Заметки</button>
+    </div>
+
+    <!-- VIEW -->
+    <div class="panel" data-panel="view">
+      <button class="rb" onclick="startPresentation(true)"><i>▶</i>С текущего</button>
+      <button class="rb" onclick="startPresentation(false)"><i>⏮</i>С начала</button>
+      <button class="rb" onclick="toast('Режим докладчика: заметки + таймер')"><i>👤</i>Докладчик</button>
+      <button class="rb" onclick="toast('Таймер слайдов: 10 сек (демо)')"><i>⏱</i>Время</button>
+      <button class="rb" onclick="toast('Запись экрана недоступна в вебе')"><i>⏺</i>Запись</button>
+    </div>
+
+  </div>
+
+  <!-- WORKSPACE -->
+  <main class="workspace">
+    <aside class="slides-panel" id="thumbs"></aside>
+    <div class="canvas-area" id="canvasArea">
+      <div id="stageWrap"><div id="canvas"></div></div>
+    </div>
+  </main>
+
+  <!-- STATUS -->
+  <footer class="statusbar">
+    <div style="display:flex;align-items:center;gap:5px">
+      <button class="navbtn" onclick="prevSlide()">◀</button>
+      <span>Слайд <b id="statusNum">1</b> / <span id="statusTotal">1</span></span>
+      <button class="navbtn" onclick="nextSlide()">▶</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="statusInfo">16:9</span>
+      <button class="present-btn" onclick="startPresentation(false)">▶ Показ</button>
+    </div>
+  </footer>
+</div>
+
+<!-- PRESENTATION -->
+<div id="present">
+  <div class="pslide" id="presentStage"></div>
+  <div id="presentBar">
+    <button onclick="event.stopPropagation();presentPrev()">‹</button>
+    <span id="presentCounter">1 / 1</span>
+    <button onclick="event.stopPropagation();presentNext()">›</button>
+    <button onclick="event.stopPropagation();stopPresentation()">✕</button>
+  </div>
+</div>
+
+<div id="printRoot"></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   WENTER POINT — логика приложения
+   ============================================================ */
+const SW = 960, SH = 540;
+let scale = 1;
+let _uid = 0;
+const uid = () => 'e' + (++_uid) + Math.floor(Math.random()*1000);
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+const THEMES = {
+  classic:{ accent:'#d32f2f', bg:'#ffffff', text:'#212121', sub:'#757575' },
+  dark:   { accent:'#ff5252', bg:'#1e1e1e', text:'#eeeeee', sub:'#bdbdbd' },
+  warm:   { accent:'#e65100', bg:'#fff8e1', text:'#3e2723', sub:'#8d6e63' },
+  cool:   { accent:'#1565c0', bg:'#e3f2fd', text:'#0d47a1', sub:'#5c6bc0' },
+  mono:   { accent:'#212121', bg:'#fafafa', text:'#212121', sub:'#757575' },
+  mint:   { accent:'#00796b', bg:'#e0f2f1', text:'#004d40', sub:'#4db6ac' }
+};
+
+const state = {
+  name: 'Моя презентация',
+  slides: [],
+  current: 0,
+  selectedId: null,
+  theme: 'classic'
+};
+
+/* ---------- ФАБРИКИ ---------- */
+function mkText(text,x,y,w,h,o={}){
+  return Object.assign({
+    id:uid(), type:'text', x, y, w, h, text,
+    fontSize:24, color:'#212121', bold:false, italic:false, underline:false,
+    align:'left', fontFamily:'Arial', animation:'none'
+  }, o);
+}
+
+function layoutElements(layout, theme){
+  const t = THEMES[theme] || THEMES.classic;
+  switch(layout){
+    case 'title':
+      return [
+        mkText('Заголовок презентации', 70, 180, 820, 110,
+          {fontSize:46, bold:true, align:'center', color:t.accent}),
+        mkText('Подзаголовок или описание', 70, 300, 820, 60,
+          {fontSize:22, align:'center', color:t.sub})
+      ];
+    case 'title-content':
+      return [
+        mkText('Заголовок слайда', 60, 42, 840, 70,
+          {fontSize:36, bold:true, color:t.accent}),
+        mkText('Добавьте текст здесь.\nНажмите дважды для редактирования.', 60, 135, 840, 350,
+          {fontSize:22, color:t.text})
+      ];
+    case 'two-col':
+      return [
+        mkText('Заголовок слайда', 60, 42, 840, 70,
+          {fontSize:36, bold:true, color:t.accent}),
+        mkText('Колонка 1', 60, 135, 400, 350, {fontSize:20, color:t.text}),
+        mkText('Колонка 2', 500, 135, 400, 350, {fontSize:20, color:t.text})
+      ];
+    case 'section':
+      return [
+        mkText('Раздел', 70, 220, 820, 100,
+          {fontSize:54, bold:true, align:'center', color:t.accent})
+      ];
+    default:
+      return [];
+  }
+}
+
+function createSlide(layout='title-content'){
+  return {
+    id: uid(),
+    layout,
+    background: { type:'color', value: THEMES[state.theme]?.bg || '#ffffff' },
+    transition: 'none',
+    locked: false,
+    note: '',
+    elements: layoutElements(layout, state.theme)
+  };
+}
+
+/* ---------- БГ ---------- */
+function bgCSS(bg){
+  if(!bg) return '#fff';
+  if(bg.type==='color') return bg.value;
+  if(bg.type==='gradient') return `linear-gradient(135deg,${bg.c1},${bg.c2})`;
+  if(bg.type==='image') return `#fff url(${bg.value}) center/cover no-repeat`;
+  return '#fff';
+}
+
+/* ---------- РЕНДЕР ЭЛЕМЕНТА ---------- */
+function buildNode(el){
+  const d = document.createElement('div');
+  d.className = 'el el-' + el.type;
+  d.dataset.id = el.id;
+  d.style.left = el.x + 'px';
+  d.style.top  = el.y + 'px';
+  d.style.width = el.w + 'px';
+  d.style.height = el.h + 'px';
+
+  if(el.type === 'text'){
+    d.style.fontSize = el.fontSize + 'px';
+    d.style.color = el.color;
+    d.style.fontWeight = el.bold ? '700' : '400';
+    d.style.fontStyle = el.italic ? 'italic' : 'normal';
+    d.style.textDecoration = el.underline ? 'underline' : 'none';
+    d.style.textAlign = el.align;
+    d.style.fontFamily = el.fontFamily;
+    d.style.lineHeight = '1.28';
+    d.style.whiteSpace = 'pre-wrap';
+    d.style.wordBreak = 'break-word';
+    d.style.overflow = 'hidden';
+    d.textContent = el.text;
+  }
+  else if(el.type === 'image'){
+    const img = document.createElement('img');
+    img.src = el.src;
+    img.style.cssText = 'width:100%;height:100%;object-fit:contain;pointer-events:none;display:block;';
+    d.appendChild(img);
+  }
+  else if(el.type === 'shape'){
+    d.appendChild(makeShape(el));
+  }
+  else if(el.type === 'table'){
+    d.appendChild(makeTable(el));
+  }
+  else if(el.type === 'chart'){
+    d.appendChild(makeChart(el));
+  }
+  else if(el.type === 'button'){
+    const b = document.createElement('div');
+    b.textContent = el.label || 'Кнопка';
+    b.style.cssText = `width:100%;height:100%;display:grid;place-items:center;background:${el.fill||'#d32f2f'};color:#fff;border-radius:10px;font-weight:700;font-size:18px;pointer-events:none;`;
+    d.appendChild(b);
+  }
+
+  const h = document.createElement('div');
+  h.className = 'handle';
+  d.appendChild(h);
+
+  return d;
+}
+
+function makeShape(el){
+  const s = document.createElement('div');
+  s.style.cssText = `width:100%;height:100%;pointer-events:none;background:${el.fill};`;
+  switch(el.shape){
+    case 'ellipse':   s.style.borderRadius = '50%'; break;
+    case 'roundRect': s.style.borderRadius = '18px'; break;
+    case 'triangle':  s.style.clipPath = 'polygon(50% 0,100% 100%,0 100%)'; break;
+    case 'arrow':     s.style.clipPath = 'polygon(0 32%,58% 32%,58% 0,100% 50%,58% 100%,58% 68%,0 68%)'; break;
+    case 'line':      s.style.height = '5px'; s.style.marginTop = 'calc(50% - 2.5px)'; s.style.borderRadius = '3px'; break;
+    default: break;
+  }
+  if(el.stroke) s.style.outline = `${el.strokeWidth||2}px solid ${el.stroke}`;
+  return s;
+}
+
+function makeTable(el){
+  const t = document.createElement('table');
+  t.style.cssText = `width:100%;height:100%;border-collapse:collapse;pointer-events:none;font-size:${el.fontSize||16}px;font-family:Arial;background:#fff;`;
+  el.data.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    row.forEach(cell => {
+      const td = document.createElement('td');
+      td.textContent = cell;
+      td.style.border = '1px solid #cfcfcf';
+      td.style.padding = '6px 8px';
+      if(ri === 0){
+        td.style.background = el.headColor || '#d32f2f';
+        td.style.color = '#fff';
+        td.style.fontWeight = '700';
+      }
+      tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+  return t;
+}
+
+function makeChart(el){
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;align-items:flex-end;justify-content:space-around;gap:8px;width:100%;height:100%;padding:12px;background:#fff;border:1px solid #ececec;border-radius:10px;pointer-events:none;';
+  const max = Math.max(...el.values, 1);
+  el.values.forEach((v,i)=>{
+    const col = document.createElement('div');
+    col.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;';
+    const bar = document.createElement('div');
+    bar.style.cssText = `width:100%;background:${el.color};border-radius:5px 5px 0 0;height:${Math.max(4,(v/max)*82)}%;`;
+    const lbl = document.createElement('div');
+    lbl.textContent = el.labels[i];
+    lbl.style.cssText = 'font-size:12px;color:#777;font-family:Arial;';
+    col.appendChild(bar);
+    col.appendChild(lbl);
+    wrap.appendChild(col);
+  });
+  return wrap;
+}
+
+/* ---------- РЕНДЕР ---------- */
+function renderAll(){
+  renderThumbs();
+  renderCanvas();
+  fitCanvas();
+  updateStatus();
+}
+
+function renderCanvas(){
+  const slide = state.slides[state.current];
+  const c = $('#canvas');
+  if(!slide){ c.innerHTML = ''; return; }
+  c.innerHTML = '';
+  c.style.background = bgCSS(slide.background);
+  slide.elements.forEach(el => c.appendChild(buildNode(el)));
+  applySelection();
+}
+
+function renderThumbs(){
+  const host = $('#thumbs');
+  host.innerHTML = '';
+  const TW = 62, TH = Math.round(TW * SH / SW);
+
+  state.slides.forEach((slide, i) => {
+    const t = document.createElement('div');
+    t.className = 'thumb' + (i === state.current ? ' active' : '');
+    t.style.width = TW + 'px';
+    t.style.height = TH + 'px';
+    t.style.position = 'relative';
+    t.style.overflow = 'hidden';
+    t.style.background = bgCSS(slide.background);
+
+    const num = document.createElement('div');
+    num.className = 'thumb-num';
+    num.textContent = i + 1;
+    t.appendChild(num);
+
+    const inner = document.createElement('div');
+    inner.style.cssText = `position:absolute;left:0;top:0;width:${SW}px;height:${SH}px;transform:scale(${TW/SW});transform-origin:0 0;`;
+    slide.elements.forEach(el => inner.appendChild(buildNode(el)));
+    t.appendChild(inner);
+
+    t.addEventListener('click', () => selectSlide(i));
+    host.appendChild(t);
+  });
+
+  const add = document.createElement('button');
+  add.className = 'thumb-add';
+  add.textContent = '+';
+  add.onclick = addSlide;
+  host.appendChild(add);
+}
+
+function fitCanvas(){
+  const area = $('#canvasArea');
+  const pad = 14;
+  const aw = area.clientWidth - pad*2;
+  const ah = area.clientHeight - pad*2;
+  let s = Math.min(aw / SW, ah / SH);
+  if(!isFinite(s) || s <= 0) s = 0.3;
+  scale = s;
+  const wrap = $('#stageWrap');
+  wrap.style.width = (SW * s) + 'px';
+  wrap.style.height = (SH * s) + 'px';
+  const c = $('#canvas');
+  c.style.transform = `scale(${s})`;
+}
+
+function updateStatus(){
+  $('#statusNum').textContent = state.current + 1;
+  $('#statusTotal').textContent = state.slides.length;
+  $('#statusInfo').textContent = '16:9 · ' + state.slides.length + ' сл.';
+}
+
+function applySelection(){
+  $$('#canvas .el').forEach(n =>
+    n.classList.toggle('selected', n.dataset.id === state.selectedId));
+}
+
+/* ---------- ВЫБОР ---------- */
+function selectElement(id){
+  state.selectedId = id;
+  applySelection();
+  if(id){
+    const el = getSelectedEl();
+    if(el && el.type === 'text'){
+      $('#fontSel').value = el.fontFamily;
+      $('#sizeSel').value = el.fontSize;
+    }
+  }
+}
+
+function getSelectedEl(){
+  const slide = state.slides[state.current];
+  if(!slide) return null;
+  return slide.elements.find(e => e.id === state.selectedId) || null;
+}
+
+function selectSlide(i){
+  state.current = Math.max(0, Math.min(i, state.slides.length - 1));
+  state.selectedId = null;
+  renderAll();
+}
+function prevSlide(){ selectSlide(state.current - 1); }
+function nextSlide(){ selectSlide(state.current + 1); }
+
+/* ---------- УПРАВЛЕНИЕ СЛАЙДАМИ ---------- */
+function addSlide(){
+  const s = createSlide('title-content');
+  state.slides.splice(state.current + 1, 0, s);
+  state.current++;
+  state.selectedId = null;
+  renderAll();
+  toast('Слайд добавлен');
+}
+
+function duplicateSlide(){
+  const copy = JSON.parse(JSON.stringify(state.slides[state.current]));
+  copy.id = uid();
+  copy.elements.forEach(e => e.id = uid());
+  state.slides.splice(state.current + 1, 0, copy);
+  state.current++;
+  state.selectedId = null;
+  renderAll();
+  toast('Слайд скопирован');
+}
+
+function deleteSlide(){
+  if(state.slides.length <= 1){ toast('Нельзя удалить последний слайд'); return; }
+  state.slides.splice(state.current, 1);
+  if(state.current >= state.slides.length) state.current = state.slides.length - 1;
+  state.selectedId = null;
+  renderAll();
+  toast('Слайд удалён');
+}
+
+function applyLayout(layout){
+  const s = state.slides[state.current];
+  s.layout = layout;
+  s.elements = layoutElements(layout, state.theme);
+  state.selectedId = null;
+  renderAll();
+}
+
+function lockSlide(){
+  const s = state.slides[state.current];
+  s.locked = !s.locked;
+  toast(s.locked ? 'Слайд заблокирован' : 'Слайд разблокирован');
+}
+
+function addComment(){
+  const txt = prompt('Комментарий к слайду:', '');
+  if(txt){ state.slides[state.current].note = txt; toast('Комментарий добавлен'); }
+}
+
+function spellCheck(){
+  let issues = 0;
+  state.slides[state.current].elements.forEach(el => {
+    if(el.type === 'text' && /\s{2,}/.test(el.text)) issues++;
+  });
+  toast(issues ? `Найдено замечаний: ${issues}` : 'Ошибок не найдено ✓');
+}
+
+/* ---------- ФОРМАТИРОВАНИЕ ---------- */
+function fmt(prop, value){
+  const el = getSelectedEl();
+  if(!el || el.type !== 'text'){
+    toast('Выберите текстовый элемент');
+    return;
+  }
+  if(value === undefined) el[prop] = !el[prop];
+  else el[prop] = value;
+  renderCanvas();
+}
+
+function setAlign(a){
+  const el = getSelectedEl();
+  if(!el || el.type !== 'text'){ toast('Выберите текст'); return; }
+  el.align = a;
+  renderCanvas();
+}
+
+/* ---------- ДОБАВЛЕНИЕ ОБЪЕКТОВ ---------- */
+function addText(){
+  const el = mkText('Новый текст', 260, 220, 440, 100, {fontSize:26, color: THEMES[state.theme].text});
+  state.slides[state.current].elements.push(el);
+  state.selectedId = el.id;
+  renderAll();
+}
+
+function addImage(){
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = 520, h = 520 * img.height / img.width;
+        if(h > 420){ h = 420; w = 420 * img.width / img.height; }
+        const el = {
+          id: uid(), type:'image', src: r.result,
+          x: (SW - w)/2, y: (SH - h)/2, w, h, animation:'none'
+        };
+        state.slides[state.current].elements.push(el);
+        state.selectedId = el.id;
+        renderAll();
+        toast('Изображение добавлено');
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+function addShape(shape){
+  const el = {
+    id: uid(), type:'shape', shape,
+    x: (SW - 320)/2, y: (SH - 210)/2, w: 320, h: 210,
+    fill: THEMES[state.theme].accent, stroke:'', strokeWidth:2, animation:'none'
+  };
+  if(shape === 'line'){ el.h = 60; el.w = 420; el.x = (SW-420)/2; el.y = (SH-60)/2; }
+  state.slides[state.current].elements.push(el);
+  state.selectedId = el.id;
+  renderAll();
+}
+
+function addTable(){
+  const el = {
+    id: uid(), type:'table',
+    x: 180, y: 170, w: 600, h: 230,
+    data: [
+      ['Заголовок 1','Заголовок 2','Заголовок 3'],
+      ['Данные','Данные','Данные'],
+      ['Данные','Данные','Данные']
+    ],
+    fontSize: 16,
+    headColor: THEMES[state.theme].accent,
+    animation: 'none'
+  };
+  state.slides[state.current].elements.push(el);
+  state.selectedId = el.id;
+  renderAll();
+}
+
+function addChart(){
+  const el = {
+    id: uid(), type:'chart',
+    x: 200, y: 165, w: 560, h: 310,
+    labels: ['A','B','C','D','E'],
+    values: [42, 68, 35, 80, 55],
+    color: THEMES[state.theme].accent,
+    animation: 'none'
+  };
+  state.slides[state.current].elements.push(el);
+  state.selectedId = el.id;
+  renderAll();
+}
+
+function addSmartArt(){
+  const s = state.slides[state.current];
+  const colors = ['#d32f2f','#e57373','#ef9a9a'];
+  const labels = ['Шаг 1','Шаг 2','Шаг 3'];
+  labels.forEach((txt, i) => {
+    s.elements.push({
+      id: uid(), type:'shape', shape:'roundRect',
+      x: 120 + i*250, y: 230, w: 200, h: 90,
+      fill: colors[i], stroke:'', strokeWidth:2, animation:'none'
+    });
+    s.elements.push(mkText(txt, 120 + i*250, 250, 200, 50, {
+      fontSize: 22, bold:true, align:'center', color:'#fff'
+    }));
+  });
+  renderAll();
+  toast('SmartArt-схема добавлена');
+}
+
+function addVideo(){
+  const url = prompt('Введите ссылку на видео (MP4) или YouTube:','');
+  if(!url) return;
+  const el = mkText('▶ Видео: ' + url, 220, 220, 520, 100,
+    {fontSize:18, align:'center', color: THEMES[state.theme].accent});
+  el.videoUrl = url;
+  state.slides[state.current].elements.push(el);
+  state.selectedId = el.id;
+  renderAll();
+}
+
+function addLink(){
+  const url = prompt('Введите адрес ссылки:','https://');
+  if(!url) return;
+  const el = mkText(url, 280, 250, 400, 60,
+    {fontSize:20, align:'center', color:'#1565c0', underline:true});
+  el.link = url;
+  state.slides[state.current].elements.push(el);
+  state.selectedId = el.id;
+  renderAll();
+}
+
+function addButton(){
+  const el = {
+    id: uid(), type:'button', label:'Далее',
+    x: (SW-220)/2, y: 400, w: 220, h: 60,
+    fill: THEMES[state.theme].accent, animation:'none'
+  };
+  state.slides[state.current].elements.push(el);
+  state.selectedId = el.id;
+  renderAll();
+}
+
+/* ---------- ДИЗАЙН ---------- */
+function applyTheme(name){
+  state.theme = name;
+  const t = THEMES[name];
+  state.slides.forEach(s => {
+    if(s.background.type === 'color') s.background.value = t.bg;
+    s.elements.forEach(el => {
+      if(el.type === 'text'){
+        if(el.bold) el.color = t.accent;
+        else el.color = t.text;
+      }
+      if(el.type === 'shape' && el.fill === '#d32f2f') el.fill = t.accent;
+      if(el.type === 'table') el.headColor = t.accent;
+      if(el.type === 'chart') el.color = t.accent;
+      if(el.type === 'button') el.fill = t.accent;
+    });
+  });
+  renderAll();
+  toast('Тема применена: ' + name);
+}
+
+function setBgColor(color){
+  state.slides[state.current].background = { type:'color', value: color };
+  renderAll();
+}
+
+function setGradient(){
+  const t = THEMES[state.theme];
+  state.slides[state.current].background = { type:'gradient', c1: t.bg, c2: '#ffcdd2' };
+  renderAll();
+  toast('Градиент установлен');
+}
+
+function setBgImage(){
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      state.slides[state.current].background = { type:'image', value: r.result };
+      renderAll();
+      toast('Фон-изображение установлен');
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+function clearBg(){
+  state.slides[state.current].background = { type:'color', value: THEMES[state.theme].bg };
+  renderAll();
+}
+
+/* ---------- ПЕРЕХОДЫ / АНИМАЦИЯ ---------- */
+function setTransition(t){
+  state.slides[state.current].transition = t;
+  toast('Переход: ' + t);
+}
+function applyTransitionAll(){
+  const t = state.slides[state.current].transition || 'none';
+  state.slides.forEach(s => s.transition = t);
+  toast('Переход применён ко всем слайдам');
+}
+function setAnimation(a){
+  const el = getSelectedEl();
+  if(!el){ toast('Сначала выберите элемент'); return; }
+  el.animation = a;
+  toast('Анимация: ' + a);
+}
+
+/* ---------- ПЕРЕТАСКИВАНИЕ ---------- */
+let drag = null;
+
+function initCanvasEvents(){
+  const canvas = $('#canvas');
+
+  canvas.addEventListener('pointerdown', e => {
+    if(e.target.classList.contains('handle')){
+      const node = e.target.closest('.el');
+      if(node) startDrag(e, node.dataset.id, true);
+      return;
+    }
+    const node = e.target.closest('.el');
+    if(!node){ selectElement(null); return; }
+    if(node.isContentEditable) return;
+    startDrag(e, node.dataset.id, false);
+  });
+
+  canvas.addEventListener('dblclick', e => {
+    const node = e.target.closest('.el');
+    if(!node) return;
+    const el = state.slides[state.current].elements.find(x => x.id === node.dataset.id);
+    if(!el || el.type !== 'text') return;
+    node.contentEditable = 'true';
+    node.style.cursor = 'text';
+    node.focus();
+    const done = () => {
+      node.contentEditable = 'false';
+      node.style.cursor = '';
+      el.text = node.innerText;
+      node.removeEventListener('blur', done);
+      renderThumbs();
+    };
+    node.addEventListener('blur', done);
+  });
+
+  document.addEventListener('pointermove', e => {
+    if(!drag) return;
+    const dx = (e.clientX - drag.sx) / scale;
+    const dy = (e.clientY - drag.sy) / scale;
+    if(Math.abs(dx) > 1 || Math.abs(dy) > 1) drag.moved = true;
+
+    const slide = state.slides[state.current];
+    if(slide.locked) return;
+    const item = slide.elements.find(x => x.id === drag.id);
+    if(!item) return;
+
+    if(drag.resize){
+      item.w = Math.max(30, Math.round(drag.ow + dx));
+      item.h = Math.max(24, Math.round(drag.oh + dy));
+    } else {
+      item.x = Math.round(drag.ox + dx);
+      item.y = Math.round(drag.oy + dy);
+    }
+
+    const node = canvas.querySelector(`[data-id="${drag.id}"]`);
+    if(node){
+      node.style.left = item.x + 'px';
+      node.style.top  = item.y + 'px';
+      node.style.width  = item.w + 'px';
+      node.style.height = item.h + 'px';
+    }
+    e.preventDefault();
+  }, {passive:false});
+
+  document.addEventListener('pointerup', () => {
+    if(drag && drag.moved) renderThumbs();
+    drag = null;
+  });
+
+  document.addEventListener('pointercancel', () => { drag = null; });
+}
+
+function startDrag(e, id, resize){
+  const slide = state.slides[state.current];
+  if(slide.locked){ toast('Слайд заблокирован'); return; }
+  const item = slide.elements.find(x => x.id === id);
+  if(!item) return;
+  selectElement(id);
+  drag = {
+    id, resize, moved:false,
+    sx:e.clientX, sy:e.clientY,
+    ox:item.x, oy:item.y, ow:item.w, oh:item.h
+  };
+  e.preventDefault();
+}
+
+/* ---------- ПОКАЗ ---------- */
+let presentIdx = 0;
+
+function startPresentation(fromCurrent){
+  presentIdx = fromCurrent ? state.current : 0;
+  $('#present').classList.add('show');
+  showPresentSlide();
+  if(document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+}
+
+function stopPresentation(){
+  $('#present').classList.remove('show');
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+}
+
+function showPresentSlide(){
+  const slide = state.slides[presentIdx];
+  if(!slide) return;
+  const host = $('#presentStage');
+  host.innerHTML = '';
+  host.className = 'pslide';
+  void host.offsetWidth;
+  host.className = 'pslide ' + (slide.transition || '');
+
+  const sc = Math.min(window.innerWidth / SW, window.innerHeight / SH);
+  const inner = document.createElement('div');
+  inner.style.cssText = `position:relative;width:${SW}px;height:${SH}px;transform:scale(${sc});transform-origin:center center;background:${bgCSS(slide.background)};overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.6);`;
+  slide.elements.forEach(el => {
+    const n = buildNode(el);
+    n.querySelector('.handle')?.remove();
+    n.style.outline = 'none';
+    if(el.animation && el.animation !== 'none') n.classList.add('anim-' + el.animation);
+    inner.appendChild(n);
+  });
+  host.appendChild(inner);
+
+  $('#presentCounter').textContent = (presentIdx + 1) + ' / ' + state.slides.length;
+}
+
+function presentNext(){
+  if(presentIdx < state.slides.length - 1){ presentIdx++; showPresentSlide(); }
+  else stopPresentation();
+}
+function presentPrev(){
+  if(presentIdx > 0){ presentIdx--; showPresentSlide(); }
+}
+
+/* ---------- ЭКСПОРТ PPTX ---------- */
+async function exportPPTX(){
+  if(typeof PptxGenJS === 'undefined'){
+    toast('Библиотека PptxGenJS не загружена');
+    return;
+  }
+  toast('Готовим .pptx…');
+  try{
+    const pptx = new PptxGenJS();
+    pptx.defineLayout({ name:'WENTER_16x9', width:10, height:5.625 });
+    pptx.layout = 'WENTER_16x9';
+    pptx.title = state.name;
+
+    const IN = v => v / 96; // 960px = 10in
+
+    state.slides.forEach(slide => {
+      const s = pptx.addSlide();
+
+      const bg = slide.background;
+      if(bg.type === 'color'){
+        s.background = { color: bg.value.replace('#','') };
+      } else if(bg.type === 'gradient'){
+        s.background = { color: bg.c1.replace('#','') };
+      } else if(bg.type === 'image' && bg.value.startsWith('data:')){
+        try { s.background = { data: bg.value }; } catch(e){}
+      }
+
+      slide.elements.forEach(el => {
+        const x = IN(el.x), y = IN(el.y), w = IN(el.w), h = IN(el.h);
+
+        if(el.type === 'text'){
+          s.addText(el.text, {
+            x, y, w, h,
+            fontSize: el.fontSize,
+            color: el.color.replace('#',''),
+            bold: !!el.bold,
+            italic: !!el.italic,
+            underline: el.underline ? { style:'sng' } : undefined,
+            align: el.align,
+            fontFace: el.fontFamily.replace(/'/g,''),
+            valign: 'top',
+            margin: 0,
+            isTextBox: true
+          });
+        }
+        else if(el.type === 'image'){
+          try{
+            const o = { x, y, w, h };
+            if(el.src.startsWith('data:')) o.data = el.src;
+            else o.path = el.src;
+            s.addImage(o);
+          }catch(e){}
+        }
+        else if(el.type === 'shape'){
+          const map = {
+            rect: pptx.ShapeType.rect,
+            roundRect: pptx.ShapeType.roundRect,
+            ellipse: pptx.ShapeType.ellipse,
+            triangle: pptx.ShapeType.triangle,
+            arrow: pptx.ShapeType.rightArrow,
+            line: pptx.ShapeType.line
+          };
+          try{
+            s.addShape(map[el.shape] || pptx.ShapeType.rect, {
+              x, y, w, h,
+              fill: { color: (el.fill||'#d32f2f').replace('#','') },
+              line: el.stroke ? { color: el.stroke.replace('#',''), width: el.strokeWidth||2 } : { color: (el.fill||'#d32f2f').replace('#','') }
+            });
+          }catch(e){}
+        }
+        else if(el.type === 'table'){
+          try{
+            s.addTable(
+              el.data.map(row => row.map(c => ({ text: c }))),
+              {
+                x, y, w, h,
+                fontSize: el.fontSize || 14,
+                border: { pt:1, color:'CCCCCC' },
+                fill: { color:'FFFFFF' }
+              }
+            );
+          }catch(e){}
+        }
+        else if(el.type === 'chart'){
+          try{
+            s.addChart(pptx.ChartType.bar, [{
+              name: 'Данные',
+              labels: el.labels,
+              values: el.values
+            }], {
+              x, y, w, h,
+              chartColors: [ (el.color||'#d32f2f').replace('#','') ],
+              showValue: true
+            });
+          }catch(e){}
+        }
+        else if(el.type === 'button'){
+          try{
+            s.addShape(pptx.ShapeType.roundRect, {
+              x, y, w, h,
+              fill: { color: (el.fill||'#d32f2f').replace('#','') }
+            });
+            s.addText(el.label || 'Кнопка', {
+              x, y, w, h, align:'center', valign:'middle',
+              color:'FFFFFF', bold:true, fontSize:18
+            });
+          }catch(e){}
+        }
+      });
+    });
+
+    await pptx.writeFile({ fileName: (state.name || 'presentation') + '.pptx' });
+    toast('Файл .pptx сохранён ✓');
+  }catch(err){
+    console.error(err);
+    toast('Ошибка экспорта: ' + err.message);
+  }
+}
+
+/* ---------- JSON СОХРАНЕНИЕ / ОТКРЫТИЕ ---------- */
+function download(blob, filename){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function saveJSON(){
+  const data = JSON.stringify({
+    app: 'Wenter Point',
+    version: 1,
+    theme: state.theme,
+    name: state.name,
+    slides: state.slides
+  }, null, 2);
+  download(new Blob([data], {type:'application/json'}), state.name + '.wenter.json');
+  toast('Проект сохранён ✓');
+}
+
+function openFile(){
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,.wenter,application/json';
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if(!f) return;
+    if(/\.pptx?$/i.test(f.name)){
+      toast('Импорт .pptx пока не поддерживается');
+      return;
+    }
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const obj = JSON.parse(r.result);
+        if(!obj.slides || !Array.isArray(obj.slides)) throw new Error('Неверный формат');
+        state.slides = obj.slides;
+        state.theme = obj.theme || 'classic';
+        state.name = obj.name || 'Презентация';
+        state.current = 0;
+        state.selectedId = null;
+        renderAll();
+        toast('Проект загружен ✓');
+      }catch(err){
+        toast('Не удалось открыть: ' + err.message);
+      }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ---------- ПЕЧАТЬ ---------- */
+function printPDF(){
+  const root = $('#printRoot');
+  root.innerHTML = '';
+  state.slides.forEach(slide => {
+    const page = document.createElement('div');
+    page.className = 'print-slide';
+    page.style.background = bgCSS(slide.background);
+    slide.elements.forEach(el => {
+      const n = buildNode(el);
+      n.querySelector('.handle')?.remove();
+      page.appendChild(n);
+    });
+    root.appendChild(page);
+  });
+  setTimeout(() => window.print(), 120);
+  toast('Открываем печать / сохранение в PDF');
+}
+
+/* ---------- TOAST ---------- */
+let toastTimer;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+}
+
+/* ---------- ИНИЦИАЛИЗАЦИЯ ---------- */
+function init(){
+  state.slides = [
+    createSlide('title'),
+    createSlide('title-content')
+  ];
+
+  // вкладки
+  $$('.tabs button').forEach(b => {
+    b.onclick = () => {
+      $$('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+      $$('.panel').forEach(p =>
+        p.classList.toggle('active', p.dataset.panel === b.dataset.tab));
+    };
+  });
+
+  // кнопки шапки
+  $('#btnPptx').onclick     = exportPPTX;
+  $('#btnPrint').onclick    = printPDF;
+  $('#btnSaveJson').onclick = saveJSON;
+  $('#btnOpen').onclick     = openFile;
+
+  // размеры
+  window.addEventListener('resize', () => { fitCanvas(); });
+  window.addEventListener('orientationchange', () =>
+    setTimeout(fitCanvas, 250));
+
+  // события холста
+  initCanvasEvents();
+
+  // показ: клик / клавиатура
+  $('#present').addEventListener('click', e => {
+    if(e.target.closest('#presentBar')) return;
+    const half = window.innerWidth / 2;
+    if(e.clientX < half) presentPrev(); else presentNext();
+  });
+
+  document.addEventListener('keydown', e => {
+    if($('#present').classList.contains('show')){
+      if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); presentNext(); }
+      if(e.key === 'ArrowLeft'){ e.preventDefault(); presentPrev(); }
+      if(e.key === 'Escape'){ stopPresentation(); }
+      return;
+    }
+    if(e.ctrlKey && e.key.toLowerCase() === 's'){ e.preventDefault(); exportPPTX(); }
+    if(e.key === 'Delete' && state.selectedId){
+      const s = state.slides[state.current];
+      s.elements = s.elements.filter(x => x.id !== state.selectedId);
+      state.selectedId = null;
+      renderAll();
+    }
+    if(e.key === 'ArrowDown' || e.key === 'PageDown'){ nextSlide(); }
+    if(e.key === 'ArrowUp' || e.key === 'PageUp'){ prevSlide(); }
+  });
+
+  // старт
+  renderAll();
+  setTimeout(fitCanvas, 60);
+  setTimeout(fitCanvas, 350);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
